@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Special Surprise For You ✨</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #ff3366;
+      --accent: #7000ff;
+      --glass-bg: rgba(15, 12, 25, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+    background: url("images/foto9.jpg") center center / cover no-repeat fixed;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* BACKGROUND SLIDESHOW BERGERAK (KEN BURNS EFFECT) */
+    .bg-slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 2s ease-in-out;
+    }
+
+    /* BACKGROUND FOTO TERANG TANPA GRADASI GELAP */
+    .bg-slide.active {
+      opacity: 0.9; /* Tingkat kecerahan foto background dibuat tinggi (terang) */
+      animation: slowPanZoom 12s infinite alternate ease-in-out;
+    }
+
+    @keyframes slowPanZoom {
+      0% {
+        transform: scale(1) translate(0, 0);
+      }
+      100% {
+        transform: scale(1.18) translate(-10px, -15px);
+      }
+    }
+
+   .bg-overlay {
+      display: none; /* Dihapus agar latar belakang tidak ada efek gelap/gradasi */
+    }
+
+    /* CONTAINER PRINCIPAL */
+    .app-card {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 440px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 30px 22px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+      margin: 20px 0;
+    }
+
+    /* SCREEN MANAGEMENT */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .screen.active { display: flex; }
+
+    .badge {
+      background: rgba(255, 51, 102, 0.2);
+      color: #ff6b81;
+      border: 1px solid rgba(255, 51, 102, 0.4);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1.title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #d1d1d1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #b3b3b3;
+      margin-bottom: 24px;
+    }
+
+    /* INPUT & BUTTONS */
+    .input-field {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: all 0.3s;
+    }
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 15px rgba(255, 51, 102, 0.3);
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 51, 102, 0.35);
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-action:hover {
+      transform: translateY(-2deg);
+      box-shadow: 0 15px 30px rgba(255, 51, 102, 0.5);
+    }
+
+   /* GAME SCREEN STYLES (GAME HATI) */
+
+.heart-game{
+    position:relative;
+    width:100%;
+    height:250px;
+    border-radius:20px;
+    background:rgba(255,255,255,.05);
+    overflow:hidden;
+}
+
+.hearts{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:35px;
+    font-size:65px;
+}
+
+#loveSlider{
+    width:100%;
+    cursor:pointer;
+}
+
+.sliderText{
+    margin-top:20px;
+    color:white;
+    font-size:18px;
+    text-align:center;
+}
+
+.target-heart{
+    position:absolute;
+    right:30px;
+    top:90px;
+    font-size:70px;
+}
+
+.drag-heart{
+    position:absolute;
+    left:30px;
+    top:90px;
+    font-size:70px;
+    cursor:grab;
+    user-select:none;
+}
+
+.love-track{
+    position: relative;
+    width: 100%;
+    height: 80px;
+    margin-bottom: 20px;
+}
+
+#moveHeart{
+    position: absolute;
+    left: 0;
+    top: 10px;
+    font-size: 60px;
+    transition: left 0.1s linear, transform 0.3s ease;
+    z-index: 2;
+}
+
+#targetHeart{
+    position: absolute;
+    right: 0;
+    top: 10px;
+    font-size: 60px;
+}
+
+    /* MUSIC CARD */
+    .music-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+    .music-disc {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #222, #444);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.1rem;
+      animation: spin 4s linear infinite;
+      animation-play-state: paused;
+    }
+    .music-disc.playing { animation-play-state: running; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .music-info { text-align: left; flex: 1; }
+    .music-info .song-title { font-size: 0.95rem; font-weight: 700; }
+    .music-info .artist { font-size: 0.75rem; color: #888; }
+
+    /* PHOTO DISPLAY CAROUSEL (FOTO UTUH TIDAK TERPOTONG) */
+    .photo-display {
+      width: 100%;
+      min-height: 280px; /* Menyesuaikan agar foto tinggi/lebar tetap muat */
+      max-height: 450px; /* Ukuran foto dibuat lebih tinggi & besar */
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 15px;
+      background: rgba(0, 0, 0, 0.2); /* Menjaga batas foto */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .photo-display img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* PENTING: Foto tampil utuh 100%, TIDAK KECROP */
+      border-radius: 20px;
+    }
+    .photo-caption {
+      position: absolute;
+      bottom: 0; left: 0; width: 100%;
+      padding: 15px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* CHECKLIST / BUCKET LIST */
+    .checklist-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .checklist-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: var(--primary); }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #ccc;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* SURAT UCAPAN CARD */
+    .letter-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: left;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #e0e0e0;
+      white-space: pre-line;
+      margin-bottom: 24px;
+    }
+
+     /* khusus slider */
+    #loveSlider{
+    width:100%;
+    cursor:pointer;
+
+    appearance:none;
+    -webkit-appearance:none;
+
+    background:#ddd;
+    height:8px;
+    border-radius:20px;
+    outline:none;
+}
+    
+    *{
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+
+}
+  </style>
+</head>
+<body>
+
+  <div class="bg-slideshow" id="bgSlideshow"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="app-card">
+    
+    <div id="countdownScreen" class="screen">
+      <div class="badge"><i class="fa-solid fa-lock"></i> Locked Content</div>
+      <h1 class="title">Coming Soon!</h1>
+      <p class="subtitle">Surprise ini baru bisa dibuka dalam:</p>
+      
+      <div id="timerDisplay" style="font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 25px;">
+        00d 00h 00m 00s
+      </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+  <div class="badge">
+    <i class="fa-solid fa-heart"></i>
+    Love Game
+  </div>
+
+  <h1 class="title">Satukan Hati ❤️</h1>
+
+  <p class="subtitle">
+    Geser hati merah ke hati putih
+  </p>
+
+  
+
+     <div class="heart-game">
+
+    <div class="love-track">
+
+        <span id="moveHeart">❤️</span>
+
+        <span id="targetHeart">🤍</span>
+
+    </div>
+
+    <input
+        type="range"
+        id="loveSlider"
+        min="0"
+        max="100"
+        value="0">
+
+    <p class="sliderText">
+        Geser hati  ❤️
+    </p>
+
+</div>
+
+</div>
+
+    <div id="passScreen" class="screen">
+      <div class="badge"><i class="fa-solid fa-key"></i> Security Check</div>
+      <h1 class="title">Kode Rahasia</h1>
+      <p class="subtitle">Masukkan tanggal / password kamu</p>
+      
+      <input type="password" id="passInput" class="input-field" placeholder="• • • •">
+      <button class="btn-action" onclick="verifyPassword()">
+        Buka Akses <i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <p id="errorTxt" style="color: #ff3366; font-size: 0.8rem; margin-top: 10px; display: none;">Password salah! Coba ingat tanggal jadian 😉</p>
+    </div>
+
+    <div id="mainScreen" class="screen">
+      <div class="badge" id="badgeTag">Happy Birthday</div>
+      <h1 class="title" id="mainHeader">Our Journey ✨</h1>
+      <p class="subtitle" id="subHeader">Every moment with you is special</p>
+
+      <div class="music-card">
+        <div class="music-disc" id="musicDisc"><i class="fa-solid fa-music"></i></div>
+        <div class="music-info">
+          <div class="song-title">Bersamamu</div>
+          <div class="artist">Jaz</div>
+        </div>
+        <button onclick="toggleAudio()" style="background:none; border:none; color:var(--primary); font-size:1.4rem; cursor:pointer;">
+          <i class="fa-solid fa-circle-play" id="playIcon"></i>
+        </button>
+      </div>
+
+      <div class="photo-display" id="photoBox">
+        <img id="currentImg" src="" alt="Memory">
+        <div class="photo-caption" id="currentCap">Caption Foto</div>
+      </div>
+      <button onclick="nextPhoto()" class="btn-action" style="background: rgba(255,255,255,0.08); margin-bottom: 24px; box-shadow: none;">
+        Lihat Foto Berikutnya <i class="fa-solid fa-images"></i>
+      </button>
+
+      <div class="checklist-card">
+        <div class="checklist-title"><i class="fa-solid fa-heart-circle-check"></i> Our Bucket List ✨</div>
+        <div id="bucketListContainer"></div>
+      </div>
+
+      <div class="letter-box" id="letterBody"></div>
+
+     </div>
+
+  </div>
+
+  <audio id="audioTrack" loop src="https://files.catbox.moe/zuv7gx.mp3"></audio>    
+  
+  <script>
+    /* =================================================================
+        DATA CLIENT (Cukup ubah bagian ini untuk tiap klien!)
+    ================================================================= */
+    const CONFIG = {
+      // 1. TIMER MENGUNGKAP WEB (Format: YYYY-MM-DDTHH:mm:ss)
+      targetDate: "2026-07-30T15:44:00", 
+
+      // 2. PASSWORD RAHASIA
+      password: "akusayangkamu",
+
+      // 3. UCAPAN & HEADER
+      badgeText: "SICANTIK ❤️",
+      mainTitle: "Favorite Person ❤️",
+      subTitle: "Forever & Always",
+
+      // 4. BUCKET LIST INTERAKTIF
+      bucketList: [
+        { text: "Semua pulang rantau", checked: false },
+        { text: "tidur sama di malam natal", checked: false },
+        { text: "Cobain tempat makan baru yang viral", checked: false },
+         { text: "jalan-jalan", checked: false },
+       
+      ],
+
+      // 5. SURAT UCAPAN MODERN
+      letter: `HYYY HAYY SAYANGGG! ✨
+
+Happyyy Birthday Sayanggggg❤️❤️
+panjanggg umurr dan sehat selalu yaa🌙✨`,
+
+      // 6. FOTO & CAPTION (Otomatis dipasang di Slider & Background Bergerak)
+
+      photos: [
+ 
+  {
+    url: "images/foto10.jpg",
+    caption: "ini juga"
+  },
+  {
+    url: "images/foto11.jpg",
+    caption: "lagi"
+  },
+  {
+    url: "images/foto12.jpg",
+    caption: "hihihihi"
+  },
+  {
+    url: "images/foto13.jpg",
+    caption: "waw"
+  },
+  {
+    url: "images/foto14.jpg",
+    caption: "last"
+  },
+  {
+    url: "images/foto15.jpg",
+    caption: "LASTTTTT"
+  }
+],
+
+      // 7. PENGATURAN BACKGROUND SLIDESHOW BERGERAK (KEN BURNS EFFECT)
+      bgSlideshow: {
+        enable: true,             // true = background berganti & bergerak | false = mati
+        duration: 6000,           // Durasi ganti foto (6000ms = 6 detik)
+        opacity: 0.9             // Kejelasan foto background (0.1 sangat pudar s/d 1.0 sangat jelas)
+      },
+
+    };
+
+    /* =================================================================
+        LOGIKA BACKGROUND SLIDESHOW BERGERAK
+    ================================================================= */
+    const firstImage = new Image();
+
+firstImage.onload = () => {
+    initBgSlideshow();
+    initTimer();
+};
+
+firstImage.src = CONFIG.photos[0].url;
+    
+    let currentBgIdx = 0;
+    function initBgSlideshow() {
+      if (!CONFIG.bgSlideshow.enable) return; // Jika disabled, stop
+
+      const container = document.getElementById("bgSlideshow");
+      container.innerHTML = "";
+
+      CONFIG.photos.forEach((photo, index) => {
+        const slide = document.createElement("div");
+        slide.className = "bg-slide" + (index === 0 ? " active" : "");
+        slide.style.backgroundImage = `url('${photo.url}')`;
+        slide.style.opacity = index === 0 ? CONFIG.bgSlideshow.opacity : 0;
+        container.appendChild(slide);
+      });
+
+      // Ganti foto background sesuai durasi di CONFIG
+      setInterval(() => {
+        const slides = document.querySelectorAll(".bg-slide");
+        if (slides.length <= 1) return;
+
+        slides[currentBgIdx].style.opacity = 0;
+        slides[currentBgIdx].classList.remove("active");
+
+        currentBgIdx = (currentBgIdx + 1) % slides.length;
+
+        slides[currentBgIdx].style.opacity = CONFIG.bgSlideshow.opacity;
+        slides[currentBgIdx].classList.add("active");
+      }, CONFIG.bgSlideshow.duration);
+    }
+
+    /* =================================================================
+        LOGIKA COUNTDOWN TIMER
+    ================================================================= */
+    function initTimer() {
+      const target = new Date(CONFIG.targetDate).getTime();
+      const now = new Date().getTime();
+      
+      if (target - now <= 0) {
+        document.getElementById("countdownScreen").classList.remove("active");
+        document.getElementById("gameScreen").classList.add("active");
+      } else {
+        document.getElementById("countdownScreen").classList.add("active");
+        updateTimer(target);
+      }
+    }
+
+    function updateTimer(target) {
+      // Jalankan langsung sekali agar tidak delay 1 detik saat awal dimuat
+      runTimer();
+
+      const timerInterval = setInterval(runTimer, 1000);
+
+      function runTimer() {
+        const now = new Date().getTime();
+        const diff = target - now;
+        
+        if (diff > 0) {
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const s = Math.floor((diff % (1000 * 60)) / 1000);
+          document.getElementById("timerDisplay").innerText = `${d}d ${h}h ${m}m ${s}s`;
+        } else {
+          // KETIKA WAKTU HABIS:
+          clearInterval(timerInterval); // Stop hitungan timer
+          
+          // Efek Confetti Perayaan kecil saat timer selesai
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+          }
+
+          // OTOMATIS PINDAH KE GAME KADO TANPA REFRESH
+          document.getElementById("countdownScreen").classList.remove("active");
+          document.getElementById("gameScreen").classList.add("active");
+        }
+      }
+    }
+
+    
+   /* =================================================================
+    LOGIKA GAME HATI
+================================================================= */
+
+const slider = document.getElementById("loveSlider");
+const moveHeart = document.getElementById("moveHeart");
+const targetHeart = document.getElementById("targetHeart");
+const track = document.querySelector(".love-track");
+
+slider.addEventListener("input", function () {
+
+    // Lebar area tempat hati bergerak
+    const maxMove = track.clientWidth - 70;
+
+    // Posisi hati berdasarkan nilai slider
+    const position = (this.value / 100) * maxMove;
+
+    moveHeart.style.left = position + "px";
+
+    // Kalau sudah sampai ujung
+    if (this.value >= 100) {
+
+        moveHeart.innerHTML = "💖";
+        moveHeart.style.transform = "scale(1.5)";
+        targetHeart.style.display = "none";
+
+        if (typeof confetti === "function") {
+            confetti({
+                particleCount: 150,
+                spread: 90
+            });
+        }
+
+        setTimeout(() => {
+            document.getElementById("gameScreen").classList.remove("active");
+            document.getElementById("passScreen").classList.add("active");
+        }, 1200);
+    }
+
+});
+    /* =================================================================
+        LOGIKA PASSWORD & MAIN CONTENT
+    ================================================================= */
+    function verifyPassword() {
+      const input = document.getElementById("passInput").value;
+      if (input === CONFIG.password) {
+        document.getElementById("passScreen").classList.remove("active");
+        document.getElementById("mainScreen").classList.add("active");
+
+        // Confetti Besar Perayaan
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
+
+        loadMainApp();
+      } else {
+        document.getElementById("errorTxt").style.display = "block";
+      }
+    }
+
+    let currentPhotoIdx = 0;
+    function loadMainApp() {
+      document.getElementById("badgeTag").innerText = CONFIG.badgeText;
+      document.getElementById("mainHeader").innerText = CONFIG.mainTitle;
+      document.getElementById("subHeader").innerText = CONFIG.subTitle;
+      document.getElementById("letterBody").innerText = CONFIG.letter;
+
+      updatePhotoDisplay();
+
+      const bucketContainer = document.getElementById("bucketListContainer");
+      bucketContainer.innerHTML = "";
+      CONFIG.bucketList.forEach(item => {
+        bucketContainer.innerHTML += `
+          <label class="check-item">
+            <input type="checkbox" ${item.checked ? 'checked' : ''}>
+            <span>${item.text}</span>
+          </label>
+        `;
+      });
+
+      document.getElementById("waButton").href = 
+        `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(CONFIG.waText)}`;
+
+      toggleAudio();
+    }
+
+    function updatePhotoDisplay() {
+      const data = CONFIG.photos[currentPhotoIdx];
+      document.getElementById("currentImg").src = data.url;
+      document.getElementById("currentCap").innerText = data.caption;
+    }
+
+    function nextPhoto() {
+      currentPhotoIdx = (currentPhotoIdx + 1) % CONFIG.photos.length;
+      updatePhotoDisplay();
+    }
+
+    // Audio Controls
+    const audioTrack = document.getElementById("audioTrack");
+    const musicDisc = document.getElementById("musicDisc");
+    const playIcon = document.getElementById("playIcon");
+    let isPlaying = false;
+
+    function toggleAudio() {
+      if (isPlaying) {
+        audioTrack.pause();
+        musicDisc.classList.remove("playing");
+        playIcon.className = "fa-solid fa-circle-play";
+      } else {
+        audioTrack.play();
+        musicDisc.classList.add("playing");
+        playIcon.className = "fa-solid fa-circle-pause";
+      }
+      isPlaying = !isPlaying;
+    }
+
+    /* =================================================================
+        MENJALANKAN FUNGSI SAAT HALAMAN DIMUAT (INITIALIZATION)
+    ================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      initBgSlideshow();
+      initTimer();
+    });
+   
+
+heart.addEventListener("pointerdown",(e)=>{
+    dragging=true;
+
+    offsetX=e.clientX-heart.offsetLeft;
+    offsetY=e.clientY-heart.offsetTop;
+
+    heart.setPointerCapture(e.pointerId);
+});
+
+heart.addEventListener("pointermove",(e)=>{
+
+    if(!dragging) return;
+
+    heart.style.left=(e.clientX-offsetX)+"px";
+    heart.style.top=(e.clientY-offsetY)+"px";
+
+    checkHeart();
+});
+
+heart.addEventListener("pointerup",()=>{
+    dragging=false;
+});
+  </script>
+</body>
+</html>
